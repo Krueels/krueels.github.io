@@ -1,0 +1,348 @@
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #fff;
+    font-family: 'Instrument Serif', serif;
+    overflow: hidden;
+  }
+
+  /* ── PAGES ── */
+  .page {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .page.active { pointer-events: all; opacity: 1; }
+
+  /* ── SHARED LAYER (always on top for flying clones) ── */
+  #shared-layer {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* The flying SAITOX title clone */
+  #fly-title {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.16em;
+    font-family: 'Instrument Serif', serif;
+    line-height: 1;
+    color: #0a0a0a;
+    white-space: nowrap;
+    will-change: transform;
+    transform-origin: top left;
+  }
+
+  /* Flying nav item clones */
+  .fly-nav {
+    position: absolute;
+    font-family: 'Instrument Serif', serif;
+    color: #0a0a0a;
+    white-space: nowrap;
+    will-change: transform;
+    transform-origin: top left;
+    cursor: pointer;
+  }
+
+  /* ── HOME PAGE ── */
+  #page-home {
+    display: flex;
+    flex-direction: column;
+    padding: 48px 56px;
+  }
+
+  #home-title {
+    display: flex;
+    align-items: center;
+    gap: 0.16em;
+    font-size: clamp(80px, 14vw, 180px);
+    line-height: 1;
+    color: #0a0a0a;
+    letter-spacing: -0.01em;
+  }
+
+  .title-logo {
+    width: 0.73em;
+    height: 0.73em;
+    flex: 0 0 auto;
+    object-fit: contain;
+  }
+
+  #home-nav {
+    display: flex;
+    flex-direction: column;
+    margin-top: 4px;
+  }
+
+  .home-nav-item {
+    font-size: clamp(40px, 6vw, 82px);
+    line-height: 1.15;
+    color: #0a0a0a;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    user-select: none;
+  }
+  .home-nav-item:hover { opacity: 0.5; }
+
+  /* ── INNER PAGES (Projects / About) ── */
+  #page-inner {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    height: 100%;
+  }
+
+  #inner-header {
+    padding: 32px 48px 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 0;
+  }
+
+  #inner-title {
+    display: flex;
+    align-items: center;
+    gap: 0.16em;
+    font-size: clamp(48px, 8vw, 110px);
+    line-height: 1;
+    color: #0a0a0a;
+    letter-spacing: -0.01em;
+    margin-right: 24px;
+  }
+
+  #inner-nav {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    padding-bottom: 6px;
+  }
+
+  .inner-nav-item {
+    font-size: clamp(20px, 3vw, 42px);
+    line-height: 1;
+    color: #0a0a0a;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    user-select: none;
+  }
+  .inner-nav-item:hover { opacity: 0.5; }
+  .inner-nav-item.current { text-decoration: underline; text-underline-offset: 4px; }
+
+  #inner-rule {
+    height: 1px;
+    background: #0a0a0a;
+    margin: 16px 48px 0;
+    transform-origin: left;
+    /* Smooth transition for both show and hide */
+    transition: opacity 0.35s ease;
+  }
+
+  #inner-body {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    overflow: hidden;
+  }
+
+  /* Left sidebar */
+  #sidebar {
+    border-right: 1px solid #0a0a0a;
+    padding: 24px 20px 24px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* Sidebar sections fade in/out smoothly */
+  #sidebar-projects,
+  #sidebar-about {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: opacity 0.3s ease;
+  }
+
+  .cat-item {
+    font-size: clamp(16px, 2.2vw, 30px);
+    line-height: 1.4;
+    color: #0a0a0a;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    user-select: none;
+  }
+  .cat-item::before { content: '–'; margin-right: 4px; }
+  .cat-item:hover { opacity: 0.45; }
+  .cat-item.active { font-style: italic; }
+
+  /* Content area */
+  #content-area {
+    padding: 24px 40px;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  /* ── CONTENT PANELS ──
+     Fixed: using visibility + opacity instead of display: none
+     so CSS transitions actually work. Position absolute to stack them. */
+  .content-panel {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    inset: 0;
+    padding: 24px 40px;
+    overflow-y: auto;
+    transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+  }
+  .content-panel.visible {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.35s ease, visibility 0s linear 0s;
+  }
+
+  /* Grid panel (Arts and 3d animations) */
+  .img-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .video-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .img-cell {
+    aspect-ratio: 4/3;
+    background: #e0e0e0;
+    border: 1px solid #bbb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 12px;
+    color: #888;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+  }
+
+  .img-cell img,
+  video.img-cell {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  .loop-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    color: #0a0a0a;
+    font-size: clamp(14px, 1.4vw, 18px);
+    line-height: 1.2;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .loop-checkbox {
+    width: 16px;
+    height: 16px;
+    accent-color: #0a0a0a;
+    cursor: pointer;
+  }
+
+  /* List panel (Webtools) */
+  .panel-copy {
+    max-width: 640px;
+    margin-bottom: 20px;
+  }
+
+  .panel-copy p {
+    font-size: clamp(15px, 1.7vw, 22px);
+    line-height: 1.5;
+    color: #0a0a0a;
+  }
+
+  .tool-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tool-item {
+    background: #e0e0e0;
+    border: 1px solid #bbb;
+    padding: 14px 18px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: clamp(13px, 1.4vw, 18px);
+    color: #555;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .tool-item:hover { background: #d4d4d4; color: #0a0a0a; }
+
+  .tool-date {
+    flex-shrink: 0;
+    color: #777;
+    font-size: 0.95em;
+  }
+
+  /* About page content */
+  .about-content {
+    padding: 4px 0;
+    max-width: 640px;
+  }
+
+  .about-content p {
+    font-size: clamp(15px, 1.7vw, 22px);
+    line-height: 1.65;
+    color: #0a0a0a;
+    margin-bottom: 16px;
+  }
+
+  .about-content ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 8px;
+  }
+  .about-content ul li {
+    font-size: clamp(15px, 1.7vw, 22px);
+    line-height: 1.8;
+    color: #0a0a0a;
+  }
+  .about-content ul li::before { content: '– '; }
+
+  .contact-val { font-style: italic; }
+
+  .links-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .link-btn {
+    display: block;
+    border: 1px solid #0a0a0a;
+    padding: 12px 20px;
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(15px, 1.7vw, 22px);
+    color: #0a0a0a;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+    width: fit-content;
+    min-width: 180px;
+  }
+  .link-btn:hover { background: #0a0a0a; color: #fff; }
+
+  /* Visibility helper — hides element while preserving layout space */
+  .hidden { visibility: hidden !important; }
